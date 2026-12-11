@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount, onDestroy } from 'svelte';
-	import { Editor, type JSONContent } from '@tiptap/core';
+	import { Editor, Extension, type JSONContent } from '@tiptap/core';
 	import StarterKit from '@tiptap/starter-kit';
 	import Placeholder from '@tiptap/extension-placeholder';
 	import Typography from '@tiptap/extension-typography';
@@ -39,6 +39,7 @@
 		tagVocabulary = [],
 		entryTags = [],
 		onTag,
+		onEscape,
 		collab = null,
 		editor = $bindable()
 	}: {
@@ -62,6 +63,8 @@
 		entryTags?: string[];
 		/** A tag picked from the `#` menu, to mirror into the entry's chip list. */
 		onTag?: (tag: string) => void;
+		// Escape that no menu inside the editor claimed
+		onEscape?: () => void;
 		editor?: Editor;
 	} = $props();
 
@@ -143,6 +146,20 @@
 					vocabulary: () => tagVocabulary,
 					current: () => entryTags,
 					onPick: (tag: string) => onTag?.(tag)
+				}),
+				// lowest priority, so the menus' own Escape handlers run first.
+				// ProseMirror marks every Escape as handled, so the page can't
+				// tell from the event whether a menu used it.
+				Extension.create({
+					name: 'escapeOut',
+					priority: 1, // not 0: Tiptap reads 0 as unset (100)
+					addKeyboardShortcuts: () => ({
+						Escape: () => {
+							if (!onEscape) return false;
+							onEscape();
+							return true;
+						}
+					})
 				})
 			],
 			// the Y.Doc fills a collaborative editor; passing content too would

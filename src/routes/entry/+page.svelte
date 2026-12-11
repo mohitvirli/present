@@ -740,6 +740,27 @@
 
 	// While viewing: press E to edit (caret at end), or double-click the text
 	// to edit with the caret where you clicked.
+	// Escape goes back to the timeline — unless something on the page already
+	// used it (a tag/location picker, a drag in progress) or a dialog is open
+	// and Escape is closing that instead. Inside the editor, Escape arrives via
+	// the editor's onEscape, after its own menus have had their turn.
+	function leaveEntry() {
+		if (document.querySelector('dialog[open]')) return;
+		void goto('/');
+	}
+
+	function onEscapeKeydown(e: KeyboardEvent) {
+		if (e.key !== 'Escape' || e.defaultPrevented || e.isComposing) return;
+		if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
+		e.preventDefault();
+		leaveEntry();
+	}
+
+	function onWindowKeydown(e: KeyboardEvent) {
+		onEscapeKeydown(e);
+		onReadonlyKeydown(e);
+	}
+
 	function onReadonlyKeydown(e: KeyboardEvent) {
 		if (!readonly || !ready) return;
 		const t = e.target as HTMLElement | null;
@@ -1066,7 +1087,7 @@
 	}
 </script>
 
-<svelte:window onkeydown={onReadonlyKeydown} />
+<svelte:window onkeydown={onWindowKeydown} />
 
 <div
 	class="composer"
@@ -1306,6 +1327,7 @@
 				tagVocabulary={allTags}
 				entryTags={tags}
 				onTag={addTagFromBody}
+				onEscape={leaveEntry}
 			/>
 		{/if}
 	</section>

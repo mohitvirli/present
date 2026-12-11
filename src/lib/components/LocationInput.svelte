@@ -379,7 +379,10 @@
 								if (e.key === 'Enter') {
 									e.preventDefault();
 									commitRename();
-								} else if (e.key === 'Escape') renaming = false;
+								} else if (e.key === 'Escape') {
+									e.preventDefault();
+									renaming = false;
+								}
 							}}
 							onblur={commitRename}
 						/>

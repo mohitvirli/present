@@ -67,6 +67,7 @@
 			return;
 		}
 		if (e.key === 'Escape' && active >= 0) {
+			e.preventDefault();
 			active = -1;
 			return;
 		}
